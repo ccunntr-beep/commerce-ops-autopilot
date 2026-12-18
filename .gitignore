@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Packaging / environments
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+
+# Runtime databases and generated briefs
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+brief.md
+brief.json
+
+# OS / IDE artifacts
+.DS_Store
+.idea/
+.vscode/

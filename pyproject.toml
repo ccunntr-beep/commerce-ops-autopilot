@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "commerce-ops-autopilot"
+version = "0.1.0"
+description = "Automated cross-border e-commerce operations intelligence engine with SQLite immutable ledger, margin/drift/stockout detection, and executive brief generation."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Yong Niu" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["ecommerce", "operations", "margin", "inventory", "sqlite", "ledger", "automation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial",
+]
+
+[project.scripts]
+commerce-ops = "commerce_ops.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
