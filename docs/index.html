@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Commerce Ops Autopilot — AI 运营与利润巡检工作台</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --radius: 12px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; padding: 20px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+    color: var(--accent); background: var(--accent-soft); border: 1px solid #99f6e4;
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+  }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; max-width: 720px; }
+  .hdr-actions { display: flex; gap: 8px; align-items: center; }
+  button, .btn-link {
+    cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none;
+    transition: all .15s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button:hover, .btn-link:hover { border-color: #cbd5e1; background: #f9fafb; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: #0d625c; }
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px;
+  }
+  .card-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sample-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sample-tabs button { font-size: 12px; padding: 5px 10px; font-weight: 500; }
+  .sample-tabs button.active { background: #111827; color: #fff; border-color: #111827; }
+  textarea {
+    width: 100%; height: 185px; font-family: var(--mono); font-size: 12px; line-height: 1.5;
+    padding: 12px; border: 1px solid var(--border); border-radius: 8px; resize: vertical; background: #fafafa; color: #1f2937;
+  }
+  textarea:focus { outline: 2px solid #99f6e4; border-color: var(--accent); background: #fff; }
+  .controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .file-label {
+    font-size: 12.5px; color: var(--accent); font-weight: 600; cursor: pointer;
+    border: 1px dashed #5eead4; background: var(--accent-soft); padding: 6px 12px; border-radius: 8px;
+  }
+  .file-label input { display: none; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 760px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi-val.danger { color: var(--danger); }
+  .kpi-val.warn { color: var(--warn); }
+  .kpi-val.ok { color: var(--ok); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 11.5px; color: var(--muted); font-weight: 600; background: #f9fafb; white-space: nowrap; }
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .pill.high { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+  .pill.med { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+  .pill.low { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+  .mono { font-family: var(--mono); font-size: 11.5px; color: #4b5563; }
+  .brief-box {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14px 16px;
+    font-family: var(--mono); font-size: 12px; line-height: 1.55; white-space: pre-wrap; max-height: 280px; overflow-y: auto;
+  }
+  .empty { color: var(--muted); font-size: 13px; padding: 16px 0; text-align: center; }
+  .table-wrap { overflow-x: auto; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+  footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="badge" id="badgeText">在线可体验 · 纯浏览器本地计算（零数据上传）</div>
+      <h1 id="titleText">Commerce Ops Autopilot — 企业运营与利润巡检台</h1>
+      <p class="sub" id="subText">专门解决中小企业/跨境电商每天最头疼的 3 件事：供应商暗中涨价、毛利被隐形吞噬、爆款临近断货。上传或粘贴 CSV，3 秒跑完风险巡检、SHA-256 告警去重与管理层行动简报。</p>
+    </div>
+    <div class="hdr-actions">
+      <button id="langBtn" type="button">EN</button>
+      <a class="btn-link" href="https://github.com/ccunntr-beep/commerce-ops-autopilot" target="_blank" rel="noopener">GitHub 源码 ↗</a>
+    </div>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label" id="k1Label">扫描 SKU / 条目数</div>
+      <div class="kpi-val" id="k1Val">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label" id="k2Label">高危利润 / 涨价告警</div>
+      <div class="kpi-val danger" id="k2Val">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label" id="k3Label">临近断货预警（DOI≤14）</div>
+      <div class="kpi-val warn" id="k3Val">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label" id="k4Label">估算可挽回月损失</div>
+      <div class="kpi-val ok" id="k4Val">$0</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">
+        <span id="inputTitle">1. 业务 CSV 数据源</span>
+        <div class="sample-tabs">
+          <button type="button" class="active" data-sample="ecom" id="tabEcom">样例：跨境电商 SKU</button>
+          <button type="button" data-sample="smb" id="tabSmb">样例：中小企业采购对账</button>
+        </div>
+      </div>
+      <textarea id="csvInput" spellcheck="false"></textarea>
+      <div class="controls">
+        <label class="file-label">
+          <span id="uploadText">上传本地 CSV 文件</span>
+          <input type="file" id="csvFile" accept=".csv,.txt" />
+        </label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" id="runBtn" class="primary">运行巡检 (Run Audit)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span id="briefTitle">2. 自动生成管理层行动简报</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="copyMdBtn">复制 Markdown</button>
+          <button type="button" id="dlJsonBtn">导出台账 JSON</button>
+        </div>
+      </div>
+      <div class="brief-box" id="briefBox"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span id="tblTitle">3. 风险明细与 SHA-256 幂等告警台账（重复跑同一批数据不会重复刷屏）</span>
+      <span class="mono" id="dedupStat"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th id="thRisk">风险等级</th>
+            <th id="thSku">SKU / 编号</th>
+            <th id="thName">品名 / 供应商</th>
+            <th id="thMargin">当前毛利</th>
+            <th id="thDrift">涨价漂移</th>
+            <th id="thDoi">可售天数 (DOI)</th>
+            <th id="thAction">建议动作</th>
+            <th id="thHash">去重指纹 (SHA-256)</th>
+          </tr>
+        </thead>
+        <tbody id="alertBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    Built by <a href="https://github.com/ccunntr-beep" target="_blank" rel="noopener">Yong Niu</a> ·
+    AI Workflow &amp; Automation Engineer (`UTC+8`) ·
+    Contact: <a href="mailto:ccunntr@gmail.com">ccunntr@gmail.com</a>
+  </footer>
+</div>
+
+<script>
+const SAMPLES = {
+  ecom: `sku,name,supplier,price,prev_cost,curr_cost,stock,daily_sales
+SKU-104,Wireless Desk Lamp Pro,Shenzhen BrightCo,39.90,14.20,17.60,42,4.5
+SKU-209,Ergonomic Wrist Rest,Dongguan SoftLab,24.50,8.10,8.30,190,6.0
+SKU-312,USB-C Travel Hub 7-in-1,Ningbo VoltTech,49.00,22.00,26.80,28,3.2
+SKU-418,Insulated Tumbler 20oz,Yongkang Steel,29.90,9.50,9.50,36,4.0
+SKU-522,Foldable Phone Stand,Yiwu AlloyWorks,18.90,5.20,6.90,260,5.1
+SKU-631,Magnetic Cable Organizer,Shenzhen LinkCo,15.00,4.80,4.90,14,1.8`,
+  smb: `sku,name,supplier,price,prev_cost,curr_cost,stock,daily_sales
+MAT-01,Corrugated Box 40x30 (Pack),EastPack Logistics,120.00,72.00,89.50,65,5.0
+MAT-02,Thermal Label Roll 1000pcs,PrintCore Supply,45.00,19.00,19.80,22,2.5
+MAT-03,Bubble Wrap Industrial 50m,SafeWrap Ltd,68.00,31.00,38.00,90,3.0
+MAT-04,Pallet Stretch Film 6-Roll,GreenPoly Co,155.00,88.00,90.00,180,4.0
+MAT-05,Barcode Scanner Dock,ScanHub CN,210.00,115.00,142.00,12,1.2`
+};
+
+const I18N = {
+  zh: {
+    langBtn: "EN",
+    badge: "在线可体验 · 纯浏览器本地计算（零数据上传）",
+    title: "Commerce Ops Autopilot — 企业运营与利润巡检台",
+    sub: "专门解决中小企业/跨境电商每天最头疼的 3 件事：供应商暗中涨价、毛利被隐形吞噬、爆款临近断货。上传或粘贴 CSV，3 秒跑完风险巡检、SHA-256 告警去重与管理层行动简报。",
+    k1: "扫描 SKU / 条目数", k2: "高危利润 / 涨价告警", k3: "临近断货预警（DOI≤14）", k4: "估算可挽回月损失",
+    inputTitle: "1. 业务 CSV 数据源", tabEcom: "样例：跨境电商 SKU", tabSmb: "样例：中小企业采购对账",
+    upload: "上传本地 CSV 文件", run: "运行巡检 (Run Audit)",
+    briefTitle: "2. 自动生成管理层行动简报", copy: "复制 Markdown", dl: "导出台账 JSON",
+    tblTitle: "3. 风险明细与 SHA-256 幂等告警台账（重复跑同一批数据不会重复刷屏）",
+    th: ["风险等级","SKU / 编号","品名 / 供应商","当前毛利","涨价漂移","可售天数 (DOI)","建议动作","去重指纹 (SHA-256)"],
+    high: "高危", med: "预警", low: "健康", copied: "已复制!"
+  },
+  en: {
+    langBtn: "中文",
+    badge: "Live Browser Demo · 100% Client-Side (No Data Leaves Your Device)",
+    title: "Commerce Ops Autopilot — Margin & Supplier Drift Auditor",
+    sub: "Built for SMBs and cross-border operators tired of silent supplier price hikes, shrinking margins, and surprise stockouts. Paste or upload a CSV to run drift checks, SHA-256 alert deduplication, and executive action briefs in seconds.",
+    k1: "SKUs / Items Scanned", k2: "High-Risk Margin / Drift", k3: "Stockout Risk (DOI ≤ 14)", k4: "Est. Monthly Leakage",
+    inputTitle: "1. Operations CSV Input", tabEcom: "Sample: E-Commerce SKUs", tabSmb: "Sample: SMB Procurement",
+    upload: "Upload Local CSV", run: "Run Ops Audit",
+    briefTitle: "2. Executive Action Brief", copy: "Copy Markdown", dl: "Export Ledger JSON",
+    tblTitle: "3. Alert Ledger with SHA-256 Idempotency (Re-runs Never Duplicate Alerts)",
+    th: ["Severity","SKU / ID","Item / Supplier","Margin","Cost Drift","DOI (Days)","Recommended Action","Dedup Hash (SHA-256)"],
+    high: "HIGH", med: "WARN", low: "OK", copied: "Copied!"
+  }
+};
+
+let lang = "zh";
+let lastLedger = [];
+let lastMarkdown = "";
+const seenHashes = new Set();
+
+function parseCsv(text) {
+  const lines = text.trim().split(/\r?\n/).filter(Boolean);
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+  return lines.slice(1).map(line => {
+    const cols = line.split(",").map(c => c.trim());
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = cols[i] ?? "");
+    return obj;
+  }).filter(r => r.sku);
+}
+
+async function sha256Short(str) {
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
+  }
+  let h = 0; for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+  return Math.abs(h).toString(16).padStart(12, "0");
+}
+
+async function runAudit() {
+  const rows = parseCsv(document.getElementById("csvInput").value);
+  const results = [];
+  let highCount = 0, doiRisk = 0, monthlyLeak = 0, newAlerts = 0, dupSkipped = 0;
+  const isZh = lang === "zh";
+
+  for (const r of rows) {
+    const price = parseFloat(r.price) || 0;
+    const prev = parseFloat(r.prev_cost) || 0;
+    const curr = parseFloat(r.curr_cost) || 0;
+    const stock = parseFloat(r.stock) || 0;
+    const daily = parseFloat(r.daily_sales) || 0.1;
+    const margin = price > 0 ? ((price - curr) / price) * 100 : 0;
+    const drift = prev > 0 ? ((curr - prev) / prev) * 100 : 0;
+    const doi = stock / daily;
+
+    let sev = "low", actions = [];
+    if (drift >= 12 || margin < 45) {
+      sev = "high";
+      highCount++;
+      const leak = Math.max(0, curr - prev) * daily * 30;
+      monthlyLeak += leak;
+      actions.push(isZh ? `立即复核供应商报价（月多支 $${leak.toFixed(0)}）` : `Audit supplier quote (+$${leak.toFixed(0)}/mo cost)`);
+    }
+    if (doi <= 14) {
+      if (sev === "low") sev = "med";
+      doiRisk++;
+      actions.push(isZh ? `启动补货单（预计 ${Math.floor(doi)} 天售罄）` : `Trigger PO (${Math.floor(doi)}d stock left)`);
+    }
+    if (!actions.length) {
+      actions.push(isZh ? "运行正常，维持自动巡检" : "Healthy — keep monitoring");
+    }
+
+    const fp = await sha256Short(`${r.sku}|${curr.toFixed(2)}|${sev}|${Math.floor(doi / 7)}`);
+    const isDup = seenHashes.has(fp);
+    if (sev !== "low") {
+      if (isDup) dupSkipped++; else { seenHashes.add(fp); newAlerts++; }
+    }
+    results.push({ sku: r.sku, name: r.name, supplier: r.supplier, margin, drift, doi, sev, action: actions.join("；"), hash: fp, isDup });
+  }
+
+  results.sort((a, b) => ({ high: 0, med: 1, low: 2 }[a.sev] - { high: 0, med: 1, low: 2 }[b.sev]));
+  lastLedger = results;
+
+  document.getElementById("k1Val").textContent = rows.length;
+  document.getElementById("k2Val").textContent = highCount;
+  document.getElementById("k3Val").textContent = doiRisk;
+  document.getElementById("k4Val").textContent = `$${Math.round(monthlyLeak).toLocaleString()}`;
+  document.getElementById("dedupStat").textContent = isZh
+    ? `本次新增告警: ${newAlerts} · 幂等去重拦截: ${dupSkipped}`
+    : `New alerts: ${newAlerts} · Deduplicated: ${dupSkipped}`;
+
+  const t = I18N[lang];
+  const tbody = document.getElementById("alertBody");
+  tbody.innerHTML = results.length ? results.map(x => `
+    <tr>
+      <td><span class="pill ${x.sev}">${t[x.sev]}</span></td>
+      <td class="mono" style="font-weight:700;color:#111827;">${x.sku}</td>
+      <td><strong>${x.name}</strong><br><span style="font-size:11.5px;color:#6b7280;">${x.supplier}</span></td>
+      <td style="font-variant-numeric:tabular-nums;">${x.margin.toFixed(1)}%</td>
+      <td style="font-variant-numeric:tabular-nums;color:${x.drift>=12?'#b91c1c':x.drift>0?'#b45309':'#15803d'};font-weight:600;">${x.drift>=0?'+':''}${x.drift.toFixed(1)}%</td>
+      <td style="font-variant-numeric:tabular-nums;font-weight:600;color:${x.doi<=14?'#b45309':'#111827'};">${x.doi.toFixed(1)}</td>
+      <td>${x.action}</td>
+      <td class="mono">${x.hash}${x.isDup ? (isZh?' (已拦截)':' (dup)') : ''}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="8" class="empty">No valid CSV rows found.</td></tr>`;
+
+  const urgent = results.filter(x => x.sev !== "low");
+  lastMarkdown = isZh
+    ? `# 每日运营与利润巡检简报\n- 扫描条目：${rows.length}｜高危告警：${highCount}｜断货预警：${doiRisk}｜估算月成本漏损：$${Math.round(monthlyLeak)}\n\n## 今日待办（按优先级）\n` +
+      (urgent.length ? urgent.map((u, i) => `${i+1}. **[${t[u.sev]}] ${u.sku} ${u.name}** (${u.supplier}) — 涨价 ${u.drift>=0?'+':''}${u.drift.toFixed(1)}%，毛利 ${u.margin.toFixed(1)}%，DOI ${u.doi.toFixed(1)} 天 → ${u.action}`).join("\n") : "- 全部条目健康，无需人工介入。")
+    : `# Daily Ops & Margin Brief\n- Scanned: ${rows.length} | High-risk: ${highCount} | Stockout risk: ${doiRisk} | Est. monthly leakage: $${Math.round(monthlyLeak)}\n\n## Priority Actions\n` +
+      (urgent.length ? urgent.map((u, i) => `${i+1}. **[${t[u.sev]}] ${u.sku} ${u.name}** (${u.supplier}) — Drift ${u.drift>=0?'+':''}${u.drift.toFixed(1)}%, Margin ${u.margin.toFixed(1)}%, DOI ${u.doi.toFixed(1)}d → ${u.action}`).join("\n") : "- All SKUs healthy.");
+
+  document.getElementById("briefBox").textContent = lastMarkdown;
+}
+
+function applyI18n() {
+  const t = I18N[lang];
+  document.getElementById("langBtn").textContent = t.langBtn;
+  document.getElementById("badgeText").textContent = t.badge;
+  document.getElementById("titleText").textContent = t.title;
+  document.getElementById("subText").textContent = t.sub;
+  document.getElementById("k1Label").textContent = t.k1;
+  document.getElementById("k2Label").textContent = t.k2;
+  document.getElementById("k3Label").textContent = t.k3;
+  document.getElementById("k4Label").textContent = t.k4;
+  document.getElementById("inputTitle").textContent = t.inputTitle;
+  document.getElementById("tabEcom").textContent = t.tabEcom;
+  document.getElementById("tabSmb").textContent = t.tabSmb;
+  document.getElementById("uploadText").textContent = t.upload;
+  document.getElementById("runBtn").textContent = t.run;
+  document.getElementById("briefTitle").textContent = t.briefTitle;
+  document.getElementById("copyMdBtn").textContent = t.copy;
+  document.getElementById("dlJsonBtn").textContent = t.dl;
+  document.getElementById("tblTitle").textContent = t.tblTitle;
+  ["thRisk","thSku","thName","thMargin","thDrift","thDoi","thAction","thHash"].forEach((id, i) => {
+    document.getElementById(id).textContent = t.th[i];
+  });
+  runAudit();
+}
+
+document.querySelectorAll(".sample-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".sample-tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("csvInput").value = SAMPLES[btn.dataset.sample];
+    seenHashes.clear();
+    runAudit();
+  });
+});
+document.getElementById("csvFile").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { document.getElementById("csvInput").value = rd.result; seenHashes.clear(); runAudit(); };
+  rd.readAsText(f);
+});
+document.getElementById("runBtn").addEventListener("click", runAudit);
+document.getElementById("langBtn").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyI18n(); });
+document.getElementById("copyMdBtn").addEventListener("click", async () => {
+  await navigator.clipboard.writeText(lastMarkdown);
+  const b = document.getElementById("copyMdBtn"), old = b.textContent;
+  b.textContent = I18N[lang].copied; setTimeout(() => b.textContent = old, 1400);
+});
+document.getElementById("dlJsonBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ generated_at: new Date().toISOString(), items: lastLedger }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ops-audit-ledger.json"; a.click();
+});
+
+document.getElementById("csvInput").value = SAMPLES.ecom;
+applyI18n();
+</script>
+</body>
+</html>
