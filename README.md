@@ -1,5 +1,12 @@
 # Commerce Ops Autopilot
 
+> **Live Demo (Zero Setup · Runs in Browser):** https://ccunntr-beep.github.io/commerce-ops-autopilot/
+> Upload or paste your own CSV (or pick the built-in e-commerce / SMB procurement samples) to run margin-erosion checks, supplier price-drift alerts, SHA-256 deduplication, and executive action briefs directly in your browser.
+
+![Commerce Ops Autopilot Live Demo](docs/preview.png)
+
+---
+
 An automated cross-border e-commerce operations intelligence engine built with zero external runtime dependencies (Python 3 standard library + SQLite).
 
 It ingests multi-vendor catalog and order feeds, detects net margin erosion, supplier cost spikes, channel price drift, and days-of-inventory (DOI) stockout risks against historical baselines, deduplicates anomalies in an immutable SQLite ledger using SHA-256 fingerprints, and outputs executive Markdown action briefs alongside structured JSON webhook payloads.
